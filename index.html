@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marielena Molero · Nails Beauty</title>
+  <meta name="description" content="Reserva tu cita en Marielena Molero Nails Beauty: semipermanente, kapping, acrílico, polygel y pedicura.">
+  <meta property="og:title" content="Marielena Molero · Nails Beauty">
+  <meta property="og:description" content="Uñas perfectas, manos que enamoran. Reserva tu cita en línea.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=1200&q=80">
+  <meta name="theme-color" content="#c97a9a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header>
+    <div class="container header-container">
+      <a href="#" class="logo"><i class="fas fa-spa"></i> Marielena Molero</a>
+      <nav>
+        <ul>
+          <li><a href="#">Inicio</a></li>
+          <li><a href="#servicios">Servicios</a></li>
+          <li><a href="#reserva">Reservar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <h1>Marielena Molero <br><span class="accent">Nails Beauty</span></h1>
+          <p>✨ Uñas perfectas, manos que enamoran. Reserva tu cita con nosotras.</p>
+          <a href="#reserva" class="btn-reserva"><i class="far fa-calendar-alt"></i> Agendar cita</a>
+        </div>
+        <div class="hero-image">
+          <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Manos con uñas decoradas">
+        </div>
+      </div>
+    </section>
+
+    <section id="servicios" class="servicios">
+      <div class="container">
+        <h2 class="section-title">Nuestros Servicios</h2>
+        <p class="section-sub">Elige el tratamiento perfecto para tus uñas</p>
+        <div class="servicios-grid" id="listaServicios"></div>
+      </div>
+    </section>
+
+    <section id="reserva" class="reserva-section">
+      <div class="container">
+        <h2 class="section-title">Reserva tu cita</h2>
+        <p class="section-sub">Elige el servicio, la fecha y la hora</p>
+        <div class="reserva-wrapper">
+          <div class="calendario-container">
+            <div class="form-group">
+              <label for="servicioSelect"><i class="fas fa-hand-sparkles"></i> 1. Servicio</label>
+              <select id="servicioSelect"></select>
+              <p class="ayuda" id="servicioAyuda"></p>
+            </div>
+            <label><i class="far fa-calendar"></i> 2. Fecha</label>
+            <div class="calendario-header">
+              <button class="nav-btn" id="prevMes" aria-label="Mes anterior"><i class="fas fa-chevron-left"></i></button>
+              <h3 id="mesActual"></h3>
+              <button class="nav-btn" id="nextMes" aria-label="Mes siguiente"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="dias-semana">
+              <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+            </div>
+            <div class="dias-grid" id="diasGrid"></div>
+            <p style="margin-top:1rem; color:#8b6b7a;"><i class="far fa-calendar-check"></i> <strong id="fechaSeleccionada">Selecciona una fecha</strong></p>
+          </div>
+          <div class="formulario-container">
+            <div class="form-group">
+              <label><i class="far fa-clock"></i> 3. Hora</label>
+              <div class="horas-grid" id="horasGrid"></div>
+            </div>
+            <div class="form-group">
+              <label for="nombreInput"><i class="far fa-user"></i> 4. Tu nombre</label>
+              <input type="text" id="nombreInput" maxlength="60" autocomplete="name" placeholder="Escribe tu nombre">
+            </div>
+            <div class="form-group">
+              <label for="telefonoInput"><i class="fas fa-phone"></i> 5. Tu teléfono (WhatsApp)</label>
+              <input type="tel" id="telefonoInput" maxlength="20" autocomplete="tel" placeholder="Ej: 0414 123 4567">
+            </div>
+            <button class="btn-reserva" id="confirmarBtn" style="width:100%;"><i class="fab fa-whatsapp"></i> Confirmar y enviar por WhatsApp</button>
+            <div class="confirmacion" id="mensajeConfirmacion"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Marielena Molero, Nails Beauty</strong></p>
+    <p><i class="fas fa-phone"></i> +58 4146138449 | <i class="fab fa-whatsapp"></i> WhatsApp</p>
+    <p style="margin-top:0.5rem;">© <span id="anioActual"></span> · Todos los derechos reservados</p>
+  </footer>
+
+  <a href="https://wa.me/584146138449" class="whatsapp-float" target="_blank" rel="noopener" title="Escríbenos por WhatsApp" aria-label="Escríbenos por WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/reservas.js"></script>
+</body>
+</html>

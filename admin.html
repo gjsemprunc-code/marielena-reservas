@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel · Marielena Molero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header>
+    <div class="container header-container">
+      <a href="index.html" class="logo"><i class="fas fa-spa"></i> Panel de citas</a>
+      <nav>
+        <ul>
+          <li><a href="index.html" target="_blank">Ver página pública</a></li>
+          <li id="usuarioNav" style="display:none;"><button class="btn-sec" id="salirBtn"><i class="fas fa-sign-out-alt"></i> Salir</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+
+      <!-- Inicio de sesión -->
+      <div id="vistaLogin" class="tarjeta login-box" style="display:none;">
+        <h2><i class="fas fa-lock"></i> Iniciar sesión</h2>
+        <div class="form-group">
+          <label for="emailInput">Correo</label>
+          <input type="email" id="emailInput" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="claveInput">Contraseña</label>
+          <input type="password" id="claveInput" autocomplete="current-password">
+        </div>
+        <button class="btn-reserva" id="entrarBtn" style="width:100%;">Entrar</button>
+        <p style="margin-top:0.8rem; text-align:center;"><a href="#" id="olvideBtn" style="color:#c97a9a;">¿Olvidaste tu contraseña?</a></p>
+        <p class="error-msg" id="loginError"></p>
+      </div>
+
+      <!-- Cuenta sin permisos -->
+      <div id="vistaSinPermiso" class="tarjeta login-box" style="display:none;">
+        <h2>Cuenta sin permisos</h2>
+        <p>Esta cuenta no es administradora. Para darle acceso, en la consola de Firebase añade en la base de datos:</p>
+        <p style="margin:0.8rem 0;"><code>admins / <span id="uidMostrado"></span> = true</code></p>
+        <button class="btn-sec" id="salirBtn2">Salir</button>
+      </div>
+
+      <!-- Panel -->
+      <div id="vistaPanel" style="display:none;">
+        <div class="tarjeta">
+          <h2><i class="far fa-calendar-alt"></i> Agenda</h2>
+          <div class="fila">
+            <input type="date" id="fechaAgenda">
+            <select id="rangoAgenda">
+              <option value="1">Solo ese día</option>
+              <option value="7" selected>7 días</option>
+              <option value="30">30 días</option>
+            </select>
+            <button class="btn-sec" id="hoyBtn">Hoy</button>
+          </div>
+          <div id="agenda"></div>
+        </div>
+
+        <div class="tarjeta">
+          <h2><i class="fas fa-ban"></i> Bloquear días u horas</h2>
+          <div class="fila">
+            <input type="date" id="fechaBloqueo">
+            <button class="btn-sec btn-peligro" id="bloquearDiaBtn">Bloquear día completo</button>
+          </div>
+          <p class="ayuda">O elige horas sueltas para bloquear ese día:</p>
+          <div class="chips" id="horasBloqueo"></div>
+          <button class="btn-sec" id="bloquearHorasBtn" style="margin-top:0.8rem;">Bloquear horas seleccionadas</button>
+          <p class="error-msg" id="bloqueoError"></p>
+        </div>
+
+        <div class="tarjeta">
+          <h2><i class="fas fa-plus"></i> Agregar cita manualmente</h2>
+          <p class="ayuda" style="margin-bottom:0.8rem;">Para citas que te piden por teléfono o en persona.</p>
+          <div class="fila">
+            <input type="date" id="nuevaFecha">
+            <select id="nuevaHora"></select>
+            <select id="nuevoServicio"></select>
+          </div>
+          <div class="fila" style="margin-top:0.8rem;">
+            <input type="text" id="nuevoNombre" maxlength="60" placeholder="Nombre de la clienta">
+            <input type="tel" id="nuevoTelefono" maxlength="20" placeholder="Teléfono (opcional)">
+            <button class="btn-reserva" id="agregarBtn">Agregar cita</button>
+          </div>
+          <p class="error-msg" id="agregarError"></p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
