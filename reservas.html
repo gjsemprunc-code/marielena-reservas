@@ -67,6 +67,7 @@
     .hora-btn:hover:not(.ocupada) { border-color: #c97a9a; background: #fce4ec; }
     .hora-btn.seleccionada { background: #c97a9a; color: white; border-color: #c97a9a; }
     .hora-btn.ocupada { background: #f0e6ea; color: #b0909a; text-decoration: line-through; pointer-events: none; border-color: #e0d0d6; }
+    .btn-reserva:disabled { opacity: 0.6; cursor: wait; transform: none; }
     .confirmacion { background: #e8f5e9; border-radius: 20px; padding: 1rem; margin-top: 1rem; color: #2e5a30; font-weight: 500; text-align: center; display: none; }
     footer { background: #fce4ec; padding: 2rem 0; text-align: center; color: #5a3e4a; }
     .whatsapp-float { position: fixed; bottom: 25px; right: 25px; background: #25d366; color: white; width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4); z-index: 200; transition: 0.3s; }
@@ -154,7 +155,7 @@
   <footer>
     <p><strong>Marielena Molero, Nails Beauty</strong></p>
     <p><i class="fas fa-phone"></i> +58 4146138449 | <i class="fab fa-whatsapp"></i> WhatsApp</p>
-    <p style="margin-top:0.5rem;">© 2025 · Todos los derechos reservados</p>
+    <p style="margin-top:0.5rem;">© <span id="anioActual">2026</span> · Todos los derechos reservados</p>
   </footer>
 
   <a href="https://wa.me/584146138449" class="whatsapp-float" target="_blank" title="Escríbenos por WhatsApp">
@@ -221,6 +222,20 @@
     let fechaActual = new Date();
     let diaSeleccionado = null;
     let horaSeleccionada = null;
+    // Fecha en formato AAAA-MM-DD usando la hora LOCAL (no UTC)
+    function fechaLocalKey(fecha) {
+      const a = fecha.getFullYear();
+      const m = String(fecha.getMonth() + 1).padStart(2, '0');
+      const d = String(fecha.getDate()).padStart(2, '0');
+      return `${a}-${m}-${d}`;
+    }
+
+    // Evita que texto escrito por el usuario se interprete como HTML
+    function escaparHTML(texto) {
+      return texto.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    let consultaHorasId = 0;
     const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
     function generarHoras() {
@@ -228,9 +243,15 @@
       horaSeleccionada = null;
       if (!diaSeleccionado) return;
 
-      const fechaKey = diaSeleccionado.toISOString().split('T')[0];
+      const fechaKey = fechaLocalKey(diaSeleccionado);
+      const miConsulta = ++consultaHorasId;
       db.ref('reservas/' + fechaKey).once('value').then(snapshot => {
+        // Si el usuario ya eligió otro día, ignorar esta respuesta
+        if (miConsulta !== consultaHorasId) return;
+        horasGrid.innerHTML = '';
         const reservasDelDia = snapshot.val() || {};
+        const ahora = new Date();
+        const esHoy = fechaKey === fechaLocalKey(ahora);
         for (let h = horarioLaboral.inicio; h <= horarioLaboral.fin; h++) {
           const horaStr = h.toString().padStart(2, '0') + ':00';
           const btn = document.createElement('button');
@@ -239,6 +260,9 @@
           if (reservasDelDia[horaStr]) {
             btn.classList.add('ocupada');
             btn.textContent += ' (ocupado)';
+          } else if (esHoy && h <= ahora.getHours()) {
+            btn.classList.add('ocupada');
+            btn.textContent += ' (pasada)';
           } else {
             btn.addEventListener('click', () => {
               document.querySelectorAll('.hora-btn').forEach(b => b.classList.remove('seleccionada'));
@@ -249,6 +273,9 @@
           }
           horasGrid.appendChild(btn);
         }
+      }).catch(error => {
+        console.error(error);
+        horasGrid.textContent = 'No se pudieron cargar los horarios. Revisa tu conexión e intenta de nuevo.';
       });
     }
 
@@ -313,52 +340,59 @@
       if (!servicioSelect.value) return alert('Elige un servicio.');
       if (!nombreInput.value.trim()) return alert('Escribe tu nombre.');
 
-      const fechaKey = diaSeleccionado.toISOString().split('T')[0];
-      const reservaRef = db.ref('reservas/' + fechaKey + '/' + horaSeleccionada);
+      const nombre = nombreInput.value.trim().slice(0, 60);
+      const servicio = servicioSelect.value;
+      const hora = horaSeleccionada;
+      const fechaKey = fechaLocalKey(diaSeleccionado);
+      const fechaFormateada = diaSeleccionado.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+      const reservaRef = db.ref('reservas/' + fechaKey + '/' + hora);
 
-      reservaRef.once('value').then(snapshot => {
-        if (snapshot.exists()) {
+      confirmarBtn.disabled = true;
+
+      // Transacción: solo guarda si la hora sigue libre (evita reservas dobles)
+      reservaRef.transaction(actual => {
+        if (actual !== null) return; // ya ocupada: cancelar
+        return { nombre, servicio, timestamp: firebase.database.ServerValue.TIMESTAMP };
+      }).then(({ committed }) => {
+        if (!committed) {
           alert('⏰ Ese horario acaba de ser reservado. Elige otra hora.');
           generarHoras();
           return;
         }
 
-        reservaRef.set({
-          nombre: nombreInput.value.trim(),
-          servicio: servicioSelect.value,
-          timestamp: firebase.database.ServerValue.TIMESTAMP
-        }).then(() => {
-          const fechaFormateada = diaSeleccionado.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
-          mensajeConfirmacion.style.display = 'block';
-          mensajeConfirmacion.innerHTML = `✅ ¡Reserva confirmada!<br>${nombreInput.value.trim()}, tu cita para <strong>${servicioSelect.value}</strong> el <strong>${fechaFormateada}</strong> a las <strong>${horaSeleccionada}</strong> está registrada.`;
+        mensajeConfirmacion.style.display = 'block';
+        mensajeConfirmacion.innerHTML = `✅ ¡Reserva confirmada!<br>${escaparHTML(nombre)}, tu cita para <strong>${escaparHTML(servicio)}</strong> el <strong>${fechaFormateada}</strong> a las <strong>${hora}</strong> está registrada.`;
 
-          const mensajeWhatsApp = `💅 *Reserva - Marielena Molero, Nails Beauty*%0A%0A👤 *Nombre:* ${nombreInput.value.trim()}%0A💎 *Servicio:* ${servicioSelect.value}%0A📅 *Fecha:* ${fechaFormateada}%0A⏰ *Hora:* ${horaSeleccionada}%0A%0A✅ ¡Gracias por tu reserva!`;
-          window.open(`https://wa.me/${whatsappNumero}?text=${mensajeWhatsApp}`, '_blank');
+        const mensajeWhatsApp = `💅 *Reserva - Marielena Molero, Nails Beauty*\n\n👤 *Nombre:* ${nombre}\n💎 *Servicio:* ${servicio}\n📅 *Fecha:* ${fechaFormateada}\n⏰ *Hora:* ${hora}\n\n✅ ¡Gracias por tu reserva!`;
+        const urlWhatsApp = `https://wa.me/${whatsappNumero}?text=${encodeURIComponent(mensajeWhatsApp)}`;
 
-          generarHoras();
-          nombreInput.value = '';
-          servicioSelect.value = '';
-        }).catch(error => {
-          alert('Error al guardar la reserva. Intenta de nuevo.');
-          console.error(error);
-        });
+        // Enlace de respaldo por si el navegador bloquea la ventana emergente
+        const enlace = document.createElement('a');
+        enlace.href = urlWhatsApp;
+        enlace.target = '_blank';
+        enlace.rel = 'noopener';
+        enlace.className = 'btn-reserva';
+        enlace.style.marginTop = '0.8rem';
+        enlace.innerHTML = '<i class="fab fa-whatsapp"></i> Enviar por WhatsApp';
+        mensajeConfirmacion.appendChild(document.createElement('br'));
+        mensajeConfirmacion.appendChild(enlace);
+        window.open(urlWhatsApp, '_blank');
+
+        generarHoras();
+        nombreInput.value = '';
+        servicioSelect.value = '';
+      }).catch(error => {
+        alert('Error al guardar la reserva. Intenta de nuevo.');
+        console.error(error);
+      }).finally(() => {
+        confirmarBtn.disabled = false;
       });
     });
 
-    function limpiarReservasAntiguas() {
-      const hoy = new Date().toISOString().split('T')[0];
-      db.ref('reservas').once('value').then(snapshot => {
-        const datos = snapshot.val() || {};
-        Object.keys(datos).forEach(fecha => {
-          if (fecha < hoy) {
-            db.ref('reservas/' + fecha).remove();
-          }
-        });
-      });
-    }
-
+    // Las reservas antiguas ya no se borran desde el navegador: los días pasados
+    // simplemente no se pueden seleccionar, y así queda un historial de citas.
+    document.getElementById('anioActual').textContent = new Date().getFullYear();
     actualizarCalendario();
-    limpiarReservasAntiguas();
   </script>
 </body>
 </html>
